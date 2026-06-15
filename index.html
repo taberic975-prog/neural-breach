@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Breach - Cyberpunk Command Line Adventure</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts for futuristic cyberpunk aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- CRT Screen Overlay Effects -->
+    <div class="scanlines"></div>
+    <div class="screen-flicker"></div>
+    <div class="crt-curve"></div>
+
+    <!-- Cinematic Intro Overlay -->
+    <div id="intro-screen" class="intro-active">
+        <div class="intro-container">
+            <div class="ai-logo-container">
+                <svg class="ai-logo" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" stroke="var(--neon-blue)" stroke-width="2" fill="none" class="pulse-circle" />
+                    <polygon points="50,15 80,35 80,65 50,85 20,65 20,35" stroke="var(--neon-purple)" stroke-width="2" fill="none" class="rotate-poly" />
+                    <path d="M50,30 L65,45 L50,60 L35,45 Z" fill="var(--neon-pink)" class="core-node" />
+                    <!-- Circuit lines -->
+                    <line x1="50" y1="5" x2="50" y2="15" stroke="var(--neon-blue)" stroke-width="2" />
+                    <line x1="50" y1="85" x2="50" y2="95" stroke="var(--neon-blue)" stroke-width="2" />
+                    <line x1="10" y1="50" x2="20" y2="50" stroke="var(--neon-blue)" stroke-width="2" />
+                    <line x1="80" y1="50" x2="90" y2="50" stroke="var(--neon-blue)" stroke-width="2" />
+                </svg>
+            </div>
+            
+            <div class="intro-terminal">
+                <div id="intro-text-log"></div>
+                <div class="progress-bar-container hidden" id="intro-progress-container">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                    <span class="progress-text" id="progress-val">0%</span>
+                </div>
+            </div>
+
+            <div class="intro-title-container hidden" id="intro-title-container">
+                <h1 class="glitch-title" data-text="NEURAL BREACH">NEURAL BREACH</h1>
+                <p class="subtitle">System Override: Active</p>
+                <button id="start-btn" class="neon-btn">START MISSION</button>
+                <div class="start-hint">Or Press <span class="key-cap">ENTER</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Interface -->
+    <div id="game-container" class="hidden">
+        <!-- Audio Control -->
+        <button id="audio-toggle" class="audio-btn" aria-label="Toggle Audio">
+            <span class="audio-icon" id="audio-icon">🔊</span>
+        </button>
+
+        <!-- Header Status Bar -->
+        <header class="game-header">
+            <div class="header-title">
+                <span class="logo-text">NEURAL BREACH v1.0.4</span>
+            </div>
+            <div class="status-panel">
+                <div class="status-item">
+                    <span class="status-label">HEALTH</span>
+                    <div class="status-bar-bg">
+                        <div class="status-bar-fill health-bar" id="health-bar-fill" style="width: 100%;"></div>
+                    </div>
+                    <span class="status-value" id="health-val">100/100</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">DATA COGNITION (XP)</span>
+                    <span class="status-value highlight" id="xp-val">0 XP</span>
+                </div>
+                <div class="status-item full-width">
+                    <span class="status-label">OBJECTIVE</span>
+                    <span class="status-value blink-text" id="objective-val">INITIALIZE LINK</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="game-layout">
+            <!-- Left Panel: Viewport -->
+            <section class="viewport-panel">
+                <div class="panel-header">
+                    <h2>FACILITY FEED: <span id="room-name-display">CONNECTING...</span></h2>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="room-canvas" width="600" height="400"></canvas>
+                </div>
+            </section>
+
+            <!-- Right Panel: Terminal -->
+            <section class="terminal-panel">
+                <div class="panel-header">
+                    <h2>SECURE SHELL (SSH) COMMAND LINE</h2>
+                </div>
+                <div class="terminal-window">
+                    <div class="terminal-output" id="terminal-output">
+                        <!-- Messages typed will go here -->
+                    </div>
+                    <form class="terminal-input-line" id="terminal-form" autocomplete="off">
+                        <span class="prompt">guest@neural_breach:~$</span>
+                        <input type="text" id="terminal-input" placeholder="Type a command..." autofocus>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer: Inventory & Commands -->
+        <footer class="game-footer">
+            <div class="inventory-section">
+                <h3>DECRYPTED INVENTORY</h3>
+                <div class="inventory-grid" id="inventory-list">
+                    <div class="inventory-empty">No items detected in local storage.</div>
+                </div>
+            </div>
+            <div class="controls-section">
+                <h3>COMMAND CHEAT SHEET</h3>
+                <div class="command-tags">
+                    <span class="cmd-tag" onclick="fillCommand('scan')">scan</span>
+                    <span class="cmd-tag" onclick="fillCommand('inspect ')">inspect</span>
+                    <span class="cmd-tag" onclick="fillCommand('open ')">open</span>
+                    <span class="cmd-tag" onclick="fillCommand('use ')">use</span>
+                    <span class="cmd-tag" onclick="fillCommand('hack ')">hack</span>
+                    <span class="cmd-tag" onclick="fillCommand('decrypt ')">decrypt</span>
+                    <span class="cmd-tag" onclick="fillCommand('inventory')">inventory</span>
+                    <span class="cmd-tag" onclick="fillCommand('help')">help</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
